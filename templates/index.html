@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BizSim — Business Decision Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="noise-overlay"></div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-mark">BS</div>
+    <div class="logo-text">
+      <span class="logo-main">BizSim</span>
+      <span class="logo-sub">Decision Intelligence</span>
+    </div>
+  </div>
+  <nav class="header-nav">
+    <button class="nav-btn active" data-tab="simulator">Simulator</button>
+    <button class="nav-btn" data-tab="compare">What-If</button>
+    <button class="nav-btn" data-tab="history">History</button>
+  </nav>
+  <div class="header-status">
+    <span class="status-dot"></span>
+    <span class="status-text">Model Active</span>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ===== SIMULATOR TAB ===== -->
+  <section id="tab-simulator" class="tab-section active">
+    <div class="simulator-grid">
+
+      <!-- LEFT: INPUTS -->
+      <aside class="inputs-panel">
+        <div class="panel-header">
+          <h2>Decision Inputs</h2>
+          <span class="panel-badge">RF Model</span>
+        </div>
+
+        <div class="input-group">
+          <label>
+            <span class="label-text">Price (USD)</span>
+            <span class="label-value" id="val-price">$100</span>
+          </label>
+          <input type="range" id="slider-price" min="10" max="500" value="100" step="5" class="slider">
+          <input type="number" id="num-price" value="100" min="10" max="500" class="num-input">
+        </div>
+
+        <div class="input-group">
+          <label>
+            <span class="label-text">Discount (%)</span>
+            <span class="label-value" id="val-discount">10%</span>
+          </label>
+          <input type="range" id="slider-discount" min="0" max="40" value="10" step="0.5" class="slider">
+          <input type="number" id="num-discount" value="10" min="0" max="40" class="num-input">
+        </div>
+
+        <div class="input-group">
+          <label>
+            <span class="label-text">Marketing Spend (USD)</span>
+            <span class="label-value" id="val-marketing">$5,000</span>
+          </label>
+          <input type="range" id="slider-marketing" min="500" max="50000" value="5000" step="500" class="slider">
+          <input type="number" id="num-marketing" value="5000" min="500" max="50000" class="num-input">
+        </div>
+
+        <div class="input-group">
+          <label>
+            <span class="label-text">Target Profit Margin (%)</span>
+            <span class="label-value" id="val-profit">25%</span>
+          </label>
+          <input type="range" id="slider-profit" min="5" max="60" value="25" step="1" class="slider">
+          <input type="number" id="num-profit" value="25" min="5" max="60" class="num-input">
+        </div>
+
+        <div class="input-group">
+          <label>
+            <span class="label-text">Season</span>
+          </label>
+          <div class="season-selector">
+            <button class="season-btn" data-val="1">Q1</button>
+            <button class="season-btn active" data-val="2">Q2</button>
+            <button class="season-btn" data-val="3">Q3</button>
+            <button class="season-btn" data-val="4">Q4 ★</button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>
+            <span class="label-text">Competition Index</span>
+            <span class="label-value" id="val-competition">1.0×</span>
+          </label>
+          <input type="range" id="slider-competition" min="0.5" max="2.0" value="1.0" step="0.1" class="slider">
+        </div>
+
+        <button class="predict-btn" id="predict-btn">
+          <span class="btn-text">Run Simulation</span>
+          <span class="btn-icon">→</span>
+        </button>
+
+        <div class="validation-msg" id="validation-msg"></div>
+      </aside>
+
+      <!-- RIGHT: RESULTS -->
+      <div class="results-panel">
+
+        <!-- METRIC CARDS -->
+        <div class="metrics-row" id="metrics-row">
+          <div class="metric-card" id="card-sales">
+            <div class="metric-label">Predicted Sales</div>
+            <div class="metric-value" id="metric-sales">—</div>
+            <div class="metric-sub">units</div>
+            <div class="metric-baseline">Baseline: <span id="base-sales">—</span></div>
+          </div>
+          <div class="metric-card accent" id="card-revenue">
+            <div class="metric-label">Est. Revenue</div>
+            <div class="metric-value" id="metric-revenue">—</div>
+            <div class="metric-sub">USD</div>
+            <div class="metric-baseline">After discount applied</div>
+          </div>
+          <div class="metric-card" id="card-growth">
+            <div class="metric-label">Growth vs Baseline</div>
+            <div class="metric-value" id="metric-growth">—</div>
+            <div class="metric-sub">percentage</div>
+            <div class="metric-baseline">RF R² = 0.977</div>
+          </div>
+          <div class="metric-card" id="card-margin">
+            <div class="metric-label">Effective Margin</div>
+            <div class="metric-value" id="metric-margin">—</div>
+            <div class="metric-sub">after discount</div>
+            <div class="metric-baseline">Profit metric</div>
+          </div>
+        </div>
+
+        <!-- DECISION SCORE + RISK -->
+        <div class="score-risk-row" id="score-risk-row">
+          <div class="score-panel">
+            <div class="score-label">Decision Score</div>
+            <div class="score-ring-wrap">
+              <svg class="score-ring" viewBox="0 0 120 120">
+                <circle class="ring-bg" cx="60" cy="60" r="50"/>
+                <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="50"
+                  stroke-dasharray="314" stroke-dashoffset="314"/>
+              </svg>
+              <div class="score-number" id="score-number">—</div>
+            </div>
+            <div class="score-breakdown" id="score-breakdown"></div>
+          </div>
+          <div class="risk-panel" id="risk-panel">
+            <div class="risk-label">Risk Assessment</div>
+            <div class="risk-badge" id="risk-badge">—</div>
+            <ul class="risk-reasons" id="risk-reasons"></ul>
+          </div>
+        </div>
+
+        <!-- CHARTS ROW -->
+        <div class="charts-row">
+          <div class="chart-card">
+            <div class="chart-title">Baseline vs Predicted</div>
+            <canvas id="chart-bar" height="180"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Discount Sensitivity Curve</div>
+            <canvas id="chart-line" height="180"></canvas>
+          </div>
+        </div>
+
+        <!-- INSIGHTS -->
+        <div class="insights-section" id="insights-section">
+          <div class="insights-header">
+            <h3>AI Recommendations</h3>
+            <span class="insights-badge">Rule-Based Engine</span>
+          </div>
+          <div class="recs-grid" id="recs-grid"></div>
+          <div class="explanation-block" id="explanation-block"></div>
+        </div>
+
+      </div><!-- /results-panel -->
+    </div><!-- /simulator-grid -->
+  </section>
+
+  <!-- ===== WHAT-IF TAB ===== -->
+  <section id="tab-compare" class="tab-section">
+    <div class="compare-container">
+      <div class="compare-header">
+        <h2>What-If Scenario Comparison</h2>
+        <button class="add-scenario-btn" id="add-scenario-btn">+ Add Scenario</button>
+      </div>
+      <div class="scenarios-list" id="scenarios-list"></div>
+      <button class="run-compare-btn" id="run-compare-btn">Compare All Scenarios</button>
+      <div class="compare-results" id="compare-results"></div>
+    </div>
+  </section>
+
+  <!-- ===== HISTORY TAB ===== -->
+  <section id="tab-history" class="tab-section">
+    <div class="history-container">
+      <div class="history-header">
+        <h2>Prediction History</h2>
+        <button class="refresh-btn" id="refresh-history-btn">↻ Refresh</button>
+      </div>
+      <div class="history-table-wrap">
+        <table class="history-table" id="history-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Price</th>
+              <th>Discount</th>
+              <th>Mktg $</th>
+              <th>Sales</th>
+              <th>Revenue</th>
+              <th>Growth</th>
+              <th>Risk</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loading-overlay">
+  <div class="loading-content">
+    <div class="spinner"></div>
+    <div class="loading-text">Running Simulation...</div>
+    <div class="loading-sub">Random Forest inference in progress</div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
